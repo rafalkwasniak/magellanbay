@@ -49,8 +49,11 @@ Uzupełnić w `.env`:
 | `MAIL_*` | SMTP klienta |
 | `DISCORD_WEBHOOK_URL` | **osobny kanał dla tej instalacji**, nie kanał Kramio |
 | `BACKUP_ENABLED` | `true` |
+| `SERVER_OUTBOUND_IP` | publiczny IP serwera klienta (`curl -4 https://api.ipify.org`) — pokazywany w karcie Przelewy24 do wpisania w panelu P24 |
 
-Klucze Paynow, Fakturowni i InPostu **nie idą do `.env`** — wpisuje je właściciel w panelu, są szyfrowane per sklep.
+Klucze Paynow, Przelewy24, Fakturowni i InPostu **nie idą do `.env`** — wpisuje je właściciel w panelu, są szyfrowane per sklep. Płatności online są w kodzie, ale **wyłączone, dopóki właściciel nie wpisze danych w Integracjach i nie włączy bramki w Ustawieniach**.
+
+**Przelewy24 wpuszcza API tylko z adresów IP wpisanych w panelu P24** (Moje dane → Dane API i konfiguracja → Adres IP). Jeśli klient włączył Przelewy24 jeszcze na serwerze roboczym, **przed przełączeniem** dopisuje w panelu P24 IP nowego serwera — inaczej płatności P24 staną.
 
 ## 4. Baza danych
 

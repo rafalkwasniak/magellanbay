@@ -83,7 +83,7 @@ Przy pisaniu Etapu 2: części generyczne (formatki, opcje z dopłatą, cena sk�
 Stoimy na tym samym serwerze co produkcja Kramio. To dokładnie sytuacja, przez którą 13.08 kasowaliśmy katalog `shop.kwasniak.org`: druga żywa kopia tej samej aplikacji, sięgająca na zewnątrz.
 
 - ~~**Brak wpisu w cronie**~~ — **TEN BEZPIECZNIK JUŻ NIE DZIAŁA.** Magellan ma własny wpis `schedule:run` (sprawdzone `crontab -l` 08.09.2026), więc kolejka chodzi, maile realnie wychodzą i harmonogram działa jak na produkcji. Stan crona sprawdzać **poleceniem, nie tym plikiem**.
-- **Klucze Paynow, Fakturowni i InPostu puste.** Fakturownia **nie ma sandboxa** — każde żądanie tworzy realny dokument.
+- **Klucze Paynow, Przelewy24, Fakturowni i InPostu puste.** Przelewy24 (23.11 z Kramio) — wyłączone, dopóki klient nie wpisze danych i nie włączy bramki; przy przeprowadzce IP serwera do panelu P24 (`docs_mod/SETUP.md` sek. 3). Fakturownia **nie ma sandboxa** — każde żądanie tworzy realny dokument.
 - **Osobny webhook Discorda** — alerty stąd nie mieszają się z alertami Kramio.
 - `BACKUP_ENABLED=false`, `APP_DEBUG=false`.
 - Poczta wychodząca idzie przez **własne konto Magellana** (`magellan@kwasniak.org`, `host473413.hostido.net.pl:587`) — nie przez konto Kramio. Wysyłkę potwierdziliśmy żywym mailem 08.09.2026, więc **outbox opróżnia się naprawdę**.
