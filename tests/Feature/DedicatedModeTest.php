@@ -272,15 +272,33 @@ class DedicatedModeTest extends TestCase
         $seen = [];
         $duplicates = [];
 
+        // Parametry ujednolicone: `aktywacja/{token}` i `aktywacja/{customer}` to
+        // DLA ROUTERA ten sam adres — pierwsza zarejestrowana trasa łapie oba.
+        // Porównanie dosłowne przepuściło tę parę i link aktywacyjny klienta
+        // sklepu trafiał w aktywację sprzedawcy (zgłoszenie z Aracaffee 12.2026).
+        // Metody osobno, bo `Route::redirect` odpowiada na wszystkie naraz.
         foreach ($routes as $route) {
-            $key = $route['method'].' '.$route['uri'];
+            $uri = preg_replace('/\{[^}]+\}/', '{*}', $route['uri']);
 
-            if (isset($seen[$key])) {
-                $duplicates[$key] = true;
+            foreach (explode('|', $route['method']) as $method) {
+                if ($method === 'HEAD') {
+                    continue;
+                }
+
+                $key = $method.' '.$uri;
+
+                if (isset($seen[$key])) {
+                    $duplicates[$key] = true;
+                }
+
+                $seen[$key] = true;
             }
-
-            $seen[$key] = true;
         }
+
+        // Celowo podwójne: stary adres polityki przekierowuje na stronę sklepu,
+        // a gdyby wygrała trasa dokumentu platformy — ta w trybie dedykowanym też
+        // odsyła do polityki sklepu (LegalController). Oba końce są te same.
+        unset($duplicates['GET polityka-prywatnosci']);
 
         return array_keys($duplicates);
     }

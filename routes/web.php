@@ -142,12 +142,16 @@ Route::post($panelPrefix.'/logowanie/kod/nowy', [LoginCodeController::class, 're
 // Odzyskiwanie hasła. Prośba o link jest dławiona per IP: ten formularz wysyła
 // maila na podany adres, więc bez limitu byłby drugą — obok rejestracji —
 // maszynką do zalewania cudzej skrzynki.
-Route::get('/odzyskiwanie-hasla', [PasswordResetController::class, 'create'])->name('password.request');
-Route::post('/odzyskiwanie-hasla', [PasswordResetController::class, 'store'])
+//
+// `$panelPrefix` (w sklepie dedykowanym `/sprzedawca`) jak przy logowaniu: na
+// jednej domenie ze sklepem `/nowe-haslo/{token}` sprzedawcy przechwytywało
+// `/nowe-haslo/{klient}` kupującego — reset hasła klienta trafiał w zły formularz.
+Route::get($panelPrefix.'/odzyskiwanie-hasla', [PasswordResetController::class, 'create'])->name('password.request');
+Route::post($panelPrefix.'/odzyskiwanie-hasla', [PasswordResetController::class, 'store'])
     ->middleware('throttle:password_reset')
     ->name('password.email');
-Route::get('/nowe-haslo/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
-Route::post('/nowe-haslo', [PasswordResetController::class, 'update'])
+Route::get($panelPrefix.'/nowe-haslo/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+Route::post($panelPrefix.'/nowe-haslo', [PasswordResetController::class, 'update'])
     ->middleware('throttle:password_reset')
     ->name('password.update');
 
@@ -181,8 +185,11 @@ if (Mode::saas()) {
 }
 
 // Aktywacja konta (ustawienie pierwszego hasła + danych) — token brokera 'activation', 24 h.
-Route::get('/aktywacja/{token}', [ActivationController::class, 'create'])->name('activation.show');
-Route::post('/aktywacja', [ActivationController::class, 'store'])
+// `$panelPrefix`: w sklepie dedykowanym `/aktywacja/{token}` sprzedawcy łapało link
+// aktywacyjny KLIENTA sklepu (`/aktywacja/{klient}`) — formularz wysyłał dane do
+// aktywacji sprzedawcy, ta go odrzucała i konto klienta zostawało nieaktywne.
+Route::get($panelPrefix.'/aktywacja/{token}', [ActivationController::class, 'create'])->name('activation.show');
+Route::post($panelPrefix.'/aktywacja', [ActivationController::class, 'store'])
     ->middleware('throttle:activation')
     ->name('activation.store');
 
@@ -235,9 +242,10 @@ Route::get('/'.LegalDocumentType::Privacy->slug(), [LegalController::class, 'sho
 | — mail sprzed roku musi dać się odsubskrybować tak samo jak dzisiejszy.
 | Odpowiednik `storefront.unsubscribe`, tylko na centrali i dla konta `User`.
 */
-Route::get('/wypisz-sie/{user}', [PlatformUnsubscribeController::class, 'show'])
+// `$panelPrefix`: w sklepie dedykowanym ten sam adres ma wypis z newslettera sklepu.
+Route::get($panelPrefix.'/wypisz-sie/{user}', [PlatformUnsubscribeController::class, 'show'])
     ->middleware('signed')->name('platform.unsubscribe');
-Route::post('/wypisz-sie/{user}/przywroc', [PlatformUnsubscribeController::class, 'restore'])
+Route::post($panelPrefix.'/wypisz-sie/{user}/przywroc', [PlatformUnsubscribeController::class, 'restore'])
     ->middleware('signed')->name('platform.unsubscribe.restore');
 
 /*
